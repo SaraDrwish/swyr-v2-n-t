@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SWYR Perfumes </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <style>
+        /* custom styles */
+        :root { --gold: #efb710; --gold-light: #f7df92; --gray-mid: #626470; --pink: #ffb3db; --brown: #5d4545; --beige: #c0b19b; }
+        body { transition: background-color 0.3s, color 0.2s; font-family: system-ui, 'Segoe UI', 'Tahoma', sans-serif; }
+        body.dark { background-color: #121212; color: #e5e5e5; }
+        body.dark .bg-white { background-color: #1e1e2a !important; }
+        body.dark .bg-gray-50 { background-color: #16161f !important; }
+        body.dark .border-gray-200 { border-color: #2c2c3a !important; }
+        body.dark .text-gray-700, body.dark .text-gray-600 { color: #cbd5e1 !important; }
+        body.dark .card-bg { background-color: #252532; }
+        .filter-chip { padding: 0.4rem 1rem; border-radius: 40px; background: #f1f5f9; color: #334155; cursor: pointer; transition: 0.2s; font-size: 0.85rem; font-weight: 500; border: 1px solid transparent; }
+        body.dark .filter-chip { background: #2d2d3f; color: #ddd; }
+        .filter-chip.active { background: #efb710; color: #1e1e2a; border-color: #efb710; box-shadow: 0 2px 8px rgba(239,183,16,0.3); }
+        .product-card { transition: transform 0.25s, box-shadow 0.3s; background: white; border-radius: 1.25rem; overflow: hidden; }
+        body.dark .product-card { background: #262637; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 20px 30px -12px rgba(0,0,0,0.2); }
+        .add-to-cart-btn { background: #efb710; transition: 0.2s; }
+        .add-to-cart-btn:hover { background: #d49c0a; transform: scale(1.02); }
+        .toast-notify { animation: slideUp 0.25s ease; background: #1e293b; color: white; padding: 10px 20px; border-radius: 50px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        body.dark .toast-notify { background: #efb710; color: #1a1a1a; font-weight: bold; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+        .scroll-top { position: fixed; bottom: 20px; left: 20px; background: #efb710; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 90; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: 0.2s; }
+        .swiper-button-next, .swiper-button-prev { color: #efb710 !important; background: rgba(0,0,0,0.3); width: 36px; height: 36px; border-radius: 50%; }
+        .swiper-button-next:after, .swiper-button-prev:after { font-size: 18px; }
+        .drawer-transition { transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+        .filter-sidebar-mobile { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        @media (min-width: 1024px) { .filter-sidebar-mobile { max-height: none !important; overflow: visible; } }
+        .modal-overlay { background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); }
+        #searchBarContainer{
+            padding:0.4rem 0.2rem 3rem 0.2rem !important;
+            position:static;
+            left: 0rem !important;
+            top: 2rem !important;
+            order: 2 !important;
+        }
+        body > header > div > div.flex { order: 3 !important;  }
+        body > header > div > div.flex.items-center.gap-2{ order: 1 !important;   }
+        #searchResults{
+            position: absolute;
+            z-index: 11 !important;
+            top: 72px !important;
+            padding: 1rem !important;
+        }
+        #searchToggle{
+            display: none !important;
+        }
+        
+    </style>
+</head>
+<body class="bg-white text-gray-800 overflow-x-hidden">
+
+    <!-- Sticky Navbar -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-white/85 dark:bg-gray-900/85 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <a href="/" class="text-2xl font-extrabold tracking-tight" style="color:#5d4545;">SWYR</a>
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold" style="background:#efb71020; color:#efb710;">PERFUMES</span>
+            </div>
+            <div class="flex items-center gap-5">
+                <button id="searchToggle" class="text-gray-700 dark:text-gray-200 hover:text-[#efb710] text-xl"><i class="fa-solid fa-search"></i></button>
+                <button id="cartToggle" class="relative text-gray-700 dark:text-gray-200 hover:text-[#efb710] text-xl">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-3 bg-[#efb710] text-[11px] font-bold text-gray-900 rounded-full w-5 h-5 flex items-center justify-center shadow-sm">0</span>
+                </button>
+                <button id="darkModeToggle" class="text-gray-700 dark:text-gray-200 text-xl"><i class="fa-solid fa-moon"></i></button>
+                <button id="langToggle" class="text-gray-700 dark:text-gray-200 text-sm font-medium border border-gray-300 dark:border-gray-500 rounded-full px-3 py-1 hover:border-[#efb710] transition">EN</button>
+            </div>
+            <div id="searchBarContainer" class="w-full md:w-auto order-3 transition-all duration-300 overflow-hidden" style="max-height: 0px;">
+                <div class="relative w-full md:w-80 mt-2 md:mt-0">
+                    <input type="text" id="searchInput" placeholder="ابحث عن عطر..." class="w-full border border-gray-300 dark:border-gray-600 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-[#efb710] bg-white dark:bg-gray-800">
+                    <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+                <div id="searchResults" class="absolute left-0 right-0 mx-auto w-full md:w-96 bg-white dark:bg-gray-800 shadow-xl rounded-2xl z-50 hidden max-h-80 overflow-y-auto mt-1 border"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative h-[75vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <video autoplay loop muted playsinline class="w-full h-full object-cover">
+                <source src="https://videos.pexels.com/video-files/6955334/6955334-uhd_2560_1440_30fps.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/60 to-black/30"></div>
+        </div>
+        <div class="relative z-10 text-center text-white px-4 max-w-3xl">
+            <h1 id="heroTitle" class="text-4xl md:text-6xl font-bold mb-4">SWYR العطور الفاخرة</h1>
+            <p id="heroSub" class="text-lg md:text-2xl mb-8">اكتشف تشكيلة 2026 بأرقى المكونات العالمية</p>
+            <button onclick="document.getElementById('productsGrid').scrollIntoView({behavior:'smooth'})" class="bg-[#efb710] text-gray-900 px-8 py-3 rounded-full text-lg font-semibold shadow-xl hover:scale-105 transition inline-flex gap-2 items-center">استكشف العطور <i class="fa-solid fa-arrow-down"></i></button>
+        </div>
+    </section>
+
+    <!-- Main content -->
+    <div class="container mx-auto px-4 py-8 lg:py-12">
+        <div class="lg:hidden mb-4 flex justify-end">
+            <button id="mobileFilterBtn" class="bg-[#efb710] text-gray-800 px-5 py-2 rounded-full shadow-md flex items-center gap-2"><i class="fa-solid fa-sliders-h"></i> تصفية المنتجات</button>
+        </div>
+        <div class="flex flex-col lg:flex-row gap-8">
+            <aside id="filterSidebar" class="lg:w-1/4 w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-5 h-fit lg:sticky top-24 border border-gray-100 dark:border-gray-700 filter-sidebar-mobile">
+                <div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold flex items-center gap-2"><i class="fa-solid fa-filter text-[#efb710]"></i> <span data-i18n="filters_title">التصفية</span></h3><button id="closeFilterMobile" class="lg:hidden text-gray-500 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="space-y-5">
+                    <div><h4 class="font-semibold mb-2" data-i18n="category_main">الفئة الرئيسية</h4><div class="flex flex-wrap gap-2" id="filterCategory"><button data-cat="all" class="filter-chip active">الكل</button><button data-cat="men" class="filter-chip">رجالي</button><button data-cat="women" class="filter-chip">نسائي</button><button data-cat="unisex" class="filter-chip">للجنسين</button></div></div>
+                    <div><h4 class="font-semibold mb-2" data-i18n="special">تصفيات خاصة</h4><div class="grid grid-cols-2 gap-2"><label class="flex items-center gap-2"><input type="checkbox" class="special-filter" value="bestseller"> <span data-i18n="bestseller">الأكثر مبيعاً</span></label><label class="flex items-center gap-2"><input type="checkbox" class="special-filter" value="trending"> <span data-i18n="trending">ترند 2026</span></label><label class="flex items-center gap-2"><input type="checkbox" class="special-filter" value="strong"> <span data-i18n="strong_sillage">فوحان قوي</span></label><label class="flex items-center gap-2"><input type="checkbox" class="special-filter" value="winter"> <span data-i18n="winter">شتوي</span></label><label class="flex items-center gap-2"><input type="checkbox" class="special-filter" value="summer"> <span data-i18n="summer">صيفي</span></label></div></div>
+                    <button id="resetFilters" class="w-full py-2 rounded-full border border-[#efb710] text-[#efb710] hover:bg-[#efb710] hover:text-white transition mt-2">إعادة تعيين الكل</button>
+                </div>
+            </aside>
+            <main class="lg:w-3/4">
+                <div class="mb-5 flex justify-between items-center flex-wrap gap-2"><h2 class="text-2xl font-bold" data-i18n="all_products">جميع العطور</h2><span id="productCount" class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full text-sm">0 منتج</span></div>
+                <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Sliders -->
+    <section class="py-12 bg-gradient-to-r from-[#f7df9210] to-[#ffb3db10]"><div class="container mx-auto px-4"><h2 class="text-2xl md:text-3xl font-bold mb-6 text-center" data-i18n="trending_section">  الأكثر ترنداً حول العالم  </h2><div class="swiper trendingSwiper px-2"><div class="swiper-wrapper" id="trendingSlider"></div><div class="swiper-button-next"></div><div class="swiper-button-prev"></div></div></div></section>
+    <section class="py-12"><div class="container mx-auto px-4"><h2 class="text-2xl md:text-3xl font-bold mb-6 text-center" data-i18n="best_sellers_section">🏆 الأكثر مبيعاً عالمياً 2026</h2><div class="swiper bestSwiper px-2"><div class="swiper-wrapper" id="bestSellersSlider"></div><div class="swiper-button-next"></div><div class="swiper-button-prev"></div></div></div></section>
+    <section class="py-12 bg-[#c0b19b10]"><div class="container mx-auto px-4"><h2 class="text-2xl md:text-3xl font-bold mb-6 text-center" data-i18n="luxury_section">💎 التشكيلة الفاخرة</h2><div class="swiper luxurySwiper"><div class="swiper-wrapper" id="luxurySlider"></div><div class="swiper-button-next"></div><div class="swiper-button-prev"></div></div></div></section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-12 pb-6 mt-12">
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div><h3 class="text-2xl font-bold text-[#efb710]">SWYR</h3><p data-i18n="footer_desc" class="text-gray-400 mt-2">عطور فاخرة تعكس هويتك بأناقة لا مثيل لها.</p><div class="flex gap-4 mt-4"><a href="#" target="_blank"><i class="fab fa-tiktok text-xl hover:text-[#efb710]"></i></a><a href="#" target="_blank"><i class="fab fa-instagram text-xl hover:text-[#efb710]"></i></a><a href="#" target="_blank"><i class="fab fa-facebook text-xl hover:text-[#efb710]"></i></a><a href="#" target="_blank"><i class="fab fa-linkedin text-xl hover:text-[#efb710]"></i></a></div></div>
+            <div><h4 data-i18n="quick_links" class="font-bold mb-3">روابط سريعة</h4><ul class="space-y-2 text-gray-400"><li><a href="#" class="hover:text-[#efb710]">الرئيسية</a></li><li><a href="#" class="hover:text-[#efb710]">العطور</a></li></ul></div>
+            <div><h4 data-i18n="contact" class="font-bold mb-3">تواصل معنا</h4><p class="text-gray-400"><i class="fa-regular fa-envelope ml-2"></i> hello@swyr.com</p><p class="text-gray-400"><i class="fa-brands fa-whatsapp ml-2"></i> +20 123 456 7890</p></div>
+            <div><h4 data-i18n="newsletter" class="font-bold mb-3">النشرة البريدية</h4><div class="flex"><input type="email" placeholder="بريدك الإلكتروني" class="bg-gray-800 text-white rounded-r-none rounded-l-lg px-3 py-2 w-full border-none"><button class="bg-[#efb710] text-gray-900 px-4 rounded-l-lg rounded-r-none font-semibold">اشتراك</button></div></div>
+        </div>
+        <div class="border-t border-gray-800 mt-8 pt-5 text-center text-gray-500 text-sm">© 2026 SWYR Perfumes - جميع الحقوق محفوظة</div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div id="cartOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden transition-all"></div>
+    <div id="cartDrawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-white dark:bg-gray-900 shadow-2xl z-[101] transform -translate-x-full drawer-transition flex flex-col">
+        <div class="p-4 border-b flex justify-between items-center"><h2 class="text-xl font-bold"><i class="fa-solid fa-bag-shopping text-[#efb710] ml-2"></i>سلة التسوق</h2><button id="closeCartBtn" class="text-2xl"><i class="fa-solid fa-times"></i></button></div>
+        <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+        <div class="p-4 border-t"><div class="flex justify-between text-lg font-bold mb-4"><span>الإجمالي</span><span id="cartTotalAmount">0 EGP</span></div><button id="whatsappCheckout" class="w-full bg-[#efb710] text-gray-900 py-3 rounded-full font-bold transition hover:shadow-lg">إتمام الطلب عبر واتساب</button><p class="text-xs text-center mt-2 text-gray-500">الدفع: Vodafone Cash أو InstaPay</p></div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black/80 z-[150] hidden items-center justify-center p-4 modal-overlay" style="display: none;">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-auto relative p-6" id="modalInner">
+            <button id="closeModalBtn" class="absolute top-3 left-3 text-gray-600 text-2xl">&times;</button>
+            <div id="modalDetails"></div>
+        </div>
+    </div>
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+    <div id="scrollTopBtn" class="scroll-top hidden"><i class="fa-solid fa-arrow-up text-gray-900"></i></div>
+
+    <script>
+        // ---------- PRODUCTS DATA ----------
+        const products = [
+            { id:1, name:"Baccarat Rouge 540", nameEn:"Baccarat Rouge 540", category:"unisex", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=BR540", isBestseller:true, isTrending:true, sillage:"قوي", season:"شتوي", desc:"مزيج ساحر من الياسمين والزعفران والعنبر.", descEn:"A magical blend of jasmine, saffron, and amber.", notes:"ياسمين، زعفران، عنبر", notesEn:"Jasmine, Saffron, Amber", longevity:"12 ساعة" },
+            { id:2, name:"Sauvage Dior", nameEn:"Sauvage Dior", category:"men", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=Sauvage", isBestseller:true, isTrending:true, sillage:"قوي", season:"صيفي", desc:"عطر منعش بلمسة برية.", descEn:"Fresh fragrance with a wild touch.", notes:"برغموت، فلفل، أمبروكسان", notesEn:"Bergamot, Pepper, Ambroxan", longevity:"8 ساعات" },
+            { id:3, name:"Creed Aventus", nameEn:"Creed Aventus", category:"men", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=Aventus", isBestseller:true, isTrending:true, sillage:"قوي", season:"صيفي", desc:"أسطورة الأناناس والبتولا.", descEn:"Legendary pineapple and birch.", notes:"أناناس، تفاح، بتولا", notesEn:"Pineapple, Apple, Birch", longevity:"10 ساعات" },
+            { id:4, name:"La Vie Est Belle", nameEn:"La Vie Est Belle", category:"women", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=LVEB", isBestseller:true, isTrending:false, sillage:"متوسط", season:"شتوي", desc:"سعادة الأنوثة.", descEn:"The joy of femininity.", notes:"كشمير، فانيلا، زهرة البرتقال", notesEn:"Cashmeran, Vanilla, Orange Blossom", longevity:"9 ساعات" },
+            { id:5, name:"Tom Ford Oud Wood", nameEn:"Tom Ford Oud Wood", category:"men", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=OudWood", isBestseller:true, isTrending:true, sillage:"قوي", season:"شتوي", desc:"عود فاخر ملكي.", descEn:"Royal luxurious oud.", notes:"عود، خشب الصندل، فانيليا", notesEn:"Oud, Sandalwood, Vanilla", longevity:"10+ ساعات" },
+            { id:6, name:"YSL Libre", nameEn:"YSL Libre", category:"women", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=Libre", isBestseller:true, isTrending:true, sillage:"قوي", season:"كل الفصول", desc:"حرية وجاذبية.", descEn:"Freedom and allure.", notes:"لافندر، ياسمين، فانيليا", notesEn:"Lavender, Jasmine, Vanilla", longevity:"8 ساعات" },
+            { id:7, name:"Armani Stronger With You", nameEn:"Armani Stronger With You", category:"men", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=SWY", isBestseller:true, isTrending:false, sillage:"متوسط", season:"شتوي", desc:"دفء الكستناء والقرفة.", descEn:"Warm chestnut and cinnamon.", notes:"كستناء، فانيليا، بهارات", notesEn:"Chestnut, Vanilla, Spices", longevity:"7 ساعات" },
+            { id:8, name:"Good Girl", nameEn:"Good Girl", category:"women", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=GoodGirl", isBestseller:true, isTrending:true, sillage:"قوي", season:"ليلي", desc:"جريء وجذاب.", descEn:"Daring and seductive.", notes:"لوز، قهوة، ياسمين", notesEn:"Almond, Coffee, Jasmine", longevity:"9 ساعات" },
+            { id:9, name:"Xerjoff Naxos", nameEn:"Xerjoff Naxos", category:"men", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=Naxos", isBestseller:false, isTrending:true, sillage:"قوي", season:"شتوي", desc:"عسل وتبغ فاخر.", descEn:"Luxury honey and tobacco.", notes:"عسل، تبغ، لافندر", notesEn:"Honey, Tobacco, Lavender", longevity:"12 ساعات" },
+            { id:10, name:"Layton", nameEn:"Layton", category:"men", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=Layton", isBestseller:true, isTrending:true, sillage:"قوي", season:"خريفي", desc:"تفاح وفانيليا شهية.", descEn:"Delicious apple and vanilla.", notes:"تفاح، فانيليا، بهارات", notesEn:"Apple, Vanilla, Spices", longevity:"10 ساعات" },
+            { id:11, name:"Delina", nameEn:"Delina", category:"women", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=Delina", isBestseller:true, isTrending:true, sillage:"متوسط", season:"ربيعي", desc:"ورود وليتشي.", descEn:"Roses and lychee.", notes:"ليتشي، رمان، ورد", notesEn:"Lychee, Rhubarb, Rose", longevity:"8 ساعات" },
+            { id:12, name:"Black Orchid", nameEn:"Black Orchid", category:"unisex", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=BlackOrchid", isBestseller:false, isTrending:false, sillage:"قوي", season:"شتوي", desc:"غامض وفاخر.", descEn:"Mysterious and opulent.", notes:"شوكولاتة، ترافل، عود", notesEn:"Chocolate, Truffle, Oud", longevity:"10 ساعات" }
+        ];
+        // add more to reach 20 products
+        for(let i=13;i<=20;i++){ products.push({ id:i, name:`عطر فاخر ${i}`, nameEn:`Luxury Perfume ${i}`, category:i%2==0?"women":"men", price50:300, price100:550, image:"https://placehold.co/400x500/white/efb710?text=Luxury", isBestseller:i<18, isTrending:i>15, sillage:"قوي", season:"شتوي", desc:"عطر فاخر استثنائي.", descEn:"Exceptional luxury fragrance.", notes:"عود، عنبر، مسك", notesEn:"Oud, Amber, Musk", longevity:"9 ساعات" }); }
+        
+        // ---------- GLOBAL STATE ----------
+        let currentLang = 'ar';
+        let cart = JSON.parse(localStorage.getItem('swyr_cart')) || [];
+        let currentFilters = { cat: 'all', special: [] };
+        
+        // ---------- UTILITY FUNCTIONS ----------
+        function showToast(msg) { 
+            let t=document.createElement('div'); t.className='toast-notify'; t.innerText=msg; 
+            document.getElementById('toastContainer').appendChild(t); 
+            setTimeout(()=>t.remove(),2500); 
+        }
+        function saveCart() { localStorage.setItem('swyr_cart',JSON.stringify(cart)); updateCartUI(); }
+        
+        function updateCartUI() { 
+            let count=cart.reduce((a,b)=>a+b.qty,0); 
+            document.getElementById('cartCount').innerText=count; 
+            let itemsDiv=document.getElementById('cartItemsList'); 
+            let total=0; 
+            if(!itemsDiv) return;
+            itemsDiv.innerHTML=cart.map((item,idx)=>{ 
+                let p=products.find(pr=>pr.id==item.id); 
+                if(!p) return '';
+                let price=item.size=='100ml'?p.price100:p.price50; 
+                total+=price*item.qty; 
+                let name=currentLang=='ar'?p.name:p.nameEn; 
+                return `<div class='flex gap-3 border-b pb-3'><img src='${p.image}' class='w-16 h-20 object-cover rounded'><div><p class='font-semibold'>${name}</p><p>${item.size} - ${price} EGP</p><div class='flex gap-2 mt-1'><button onclick='window.updateQty(${idx},-1)' class='bg-gray-200 dark:bg-gray-700 px-2 rounded'>-</button><span>${item.qty}</span><button onclick='window.updateQty(${idx},1)' class='bg-gray-200 dark:bg-gray-700 px-2 rounded'>+</button><button onclick='window.removeItem(${idx})' class='text-red-500'><i class='fa-regular fa-trash-can'></i></button></div></div></div>`; 
+            }).join(''); 
+            let totalSpan=document.getElementById('cartTotalAmount');
+            if(totalSpan) totalSpan.innerHTML=total+' EGP'; 
+        }
+        
+        window.updateQty = function(idx, delta) { 
+            if(!cart[idx]) return;
+            let newQty=cart[idx].qty+delta; 
+            if(newQty<=0) cart.splice(idx,1); 
+            else cart[idx].qty=newQty; 
+            saveCart(); 
+            showToast('تم تحديث السلة'); 
+        };
+        window.removeItem = function(idx) { 
+            cart.splice(idx,1); 
+            saveCart(); 
+            showToast('تم الحذف'); 
+        };
+        window.addToCart = function(productId, size) { 
+            let exist=cart.find(i=>i.id==productId&&i.size==size); 
+            if(exist) exist.qty++; 
+            else cart.push({id:productId,size:size,qty:1}); 
+            saveCart(); 
+            showToast(`تمت الإضافة ${size}`); 
+        };
+        
+        window.openProductModal = function(id) { 
+            let p=products.find(x=>x.id==id); 
+            if(!p) return;
+            let name=currentLang=='ar'?p.name:p.nameEn; 
+            let desc=currentLang=='ar'?p.desc:p.descEn; 
+            let notes=currentLang=='ar'?p.notes:p.notesEn; 
+            let modal=document.getElementById('productModal');
+            let detailsDiv=document.getElementById('modalDetails');
+            if(!modal || !detailsDiv) return;
+            detailsDiv.innerHTML=`<div><img src='${p.image}' class='w-56 mx-auto rounded-xl'><h2 class='text-2xl font-bold mt-2'>${name}</h2><p class='mt-2'>${desc}</p><p><strong>${currentLang=='ar'?'المكونات':'Notes'}:</strong> ${notes}</p><p><strong>${currentLang=='ar'?'الثبات':'Longevity'}:</strong> ${p.longevity}</p><div class='flex gap-3 mt-4'><select id='modal-size' class='border rounded-full px-3 py-1'><option value='50ml'>50ml - ${p.price50} EGP</option><option value='100ml'>100ml - ${p.price100} EGP</option></select><button onclick='window.addToCart(${p.id}, document.getElementById("modal-size").value); document.getElementById("productModal").style.display="none"' class='bg-[#efb710] px-5 py-2 rounded-full'>أضف للسلة</button></div></div>`; 
+            modal.style.display='flex'; 
+        };
+        
+        // ---------- RENDER PRODUCTS ----------
+        function renderProducts() { 
+            let filtered=products.filter(p=>{ 
+                if(currentFilters.cat!='all' && p.category!=currentFilters.cat) return false; 
+                if(currentFilters.special.includes('bestseller') && !p.isBestseller) return false; 
+                if(currentFilters.special.includes('trending') && !p.isTrending) return false; 
+                if(currentFilters.special.includes('strong') && p.sillage!='قوي' && p.sillage!='قوي جدا') return false; 
+                if(currentFilters.special.includes('winter') && p.season!='شتوي') return false; 
+                if(currentFilters.special.includes('summer') && p.season!='صيفي') return false; 
+                return true; 
+            }); 
+            let grid=document.getElementById('productsGrid'); 
+            if(!grid) return;
+            grid.innerHTML=filtered.map(p=>{ 
+                let pName=currentLang=='ar'?p.name:p.nameEn; 
+                return `<div class='product-card p-4 shadow-md'><img src='${p.image}' class='w-full h-52 object-cover bg-white rounded-xl'><div class='mt-3'><h3 class='font-bold text-lg'>${pName}</h3><div class='flex gap-3 mt-2 items-center'><select id='size-${p.id}' class='border rounded-full px-2 py-1 text-sm dark:bg-gray-700'><option value='50ml'>50ml - ${p.price50} EGP</option><option value='100ml'>100ml - ${p.price100} EGP</option></select><button onclick='window.addToCart(${p.id}, document.getElementById("size-${p.id}").value)' class='add-to-cart-btn px-4 py-1 rounded-full text-sm font-semibold'>إضافة</button></div><div class='flex justify-between mt-3'><button onclick='window.openProductModal(${p.id})' class='text-[#efb710] font-medium'>تفاصيل</button></div></div></div>`; 
+            }).join(''); 
+            let countSpan=document.getElementById('productCount');
+            if(countSpan) countSpan.innerHTML=filtered.length+' منتج'; 
+        }
+        
+        // ---------- TRANSLATION ----------
+        const i18nMap={
+            ar:{filters_title:"التصفية",category_main:"الفئة",special:"تصفيات",bestseller:"الأكثر مبيعاً",trending:"ترند",strong_sillage:"فوحان قوي",winter:"شتوي",summer:"صيفي",all_products:"جميع العطور",footer_desc:"عطور SWYR الفاخرة",quick_links:"روابط سريعة",contact:"تواصل",newsletter:"النشرة",trending_section:"  الأكثر ترنداً حول العالم  ",best_sellers_section:"  الأكثر مبيعاً عالمياً 2026",luxury_section:"  التشكيلة الفاخرة",hero_title:"SWYR العطور الفاخرة",hero_sub:"اكتشف تشكيلة 2026 بأرقى المكونات العالمية"},
+            en:{filters_title:"Filters",category_main:"Category",special:"Special",bestseller:"Best Sellers",trending:"Trending",strong_sillage:"Strong Sillage",winter:"Winter",summer:"Summer",all_products:"All Fragrances",footer_desc:"SWYR luxury perfumes",quick_links:"Quick Links",contact:"Contact",newsletter:"Newsletter",trending_section:"  Top Trending Worldwide  ",best_sellers_section:"  Global Best Sellers 2026",luxury_section:"  Luxury Collection",hero_title:"SWYR Luxury Perfumes",hero_sub:"Discover the 2026 collection with finest ingredients"}
+        };
+        
+        function setLanguage(lang){ 
+            currentLang=lang; 
+            document.querySelectorAll('[data-i18n]').forEach(el=>{ 
+                let key=el.getAttribute('data-i18n'); 
+                if(i18nMap[lang][key]) el.innerText=i18nMap[lang][key]; 
+            }); 
+            let heroTitle=document.getElementById('heroTitle');
+            let heroSub=document.getElementById('heroSub');
+            if(heroTitle) heroTitle.innerText=i18nMap[lang].hero_title;
+            if(heroSub) heroSub.innerText=i18nMap[lang].hero_sub;
+            renderProducts(); 
+            updateCartUI(); 
+        }
+        
+        // ---------- SLIDERS ----------
+        function initSliders(){ 
+            let bestArr=products.filter(p=>p.isBestseller).slice(0,12); 
+            let trendArr=products.filter(p=>p.isTrending).slice(0,12); 
+            let luxuryArr=products.slice(5,15); 
+            let bestContainer=document.getElementById('bestSellersSlider');
+            let trendContainer=document.getElementById('trendingSlider');
+            let luxuryContainer=document.getElementById('luxurySlider');
+            if(bestContainer) bestContainer.innerHTML=bestArr.map(p=>`<div class='swiper-slide'><div class='p-3 bg-white dark:bg-gray-800 rounded-xl'><img src='${p.image}' class='h-44 mx-auto'><p class='text-center font-bold mt-2'>${p.name}</p><button onclick='window.addToCart(${p.id},"50ml")' class='bg-[#efb710] w-full mt-2 py-1 rounded-full text-sm'>شراء</button></div></div>`).join(''); 
+            if(trendContainer) trendContainer.innerHTML=trendArr.map(p=>`<div class='swiper-slide'><div class='p-2'><img src='${p.image}' class='h-44 mx-auto'><p class='text-center font-semibold'>${p.name}</p></div></div>`).join(''); 
+            if(luxuryContainer) luxuryContainer.innerHTML=luxuryArr.map(p=>`<div class='swiper-slide'><img src='${p.image}' class='h-56 w-full object-cover rounded-xl'></div>`).join(''); 
+            if(document.querySelector('.bestSwiper')) new Swiper('.bestSwiper',{slidesPerView:2,spaceBetween:20,navigation:true,breakpoints:{768:{slidesPerView:3},1024:{slidesPerView:4}}}); 
+            if(document.querySelector('.trendingSwiper')) new Swiper('.trendingSwiper',{slidesPerView:2,spaceBetween:20,navigation:true,breakpoints:{768:{slidesPerView:3}}}); 
+            if(document.querySelector('.luxurySwiper')) new Swiper('.luxurySwiper',{slidesPerView:1,spaceBetween:10,navigation:true}); 
+        }
+        
+        // ---------- EVENT LISTENERS (DOM READY) ----------
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dark mode
+            if(localStorage.getItem('darkMode')==='true') document.body.classList.add('dark');
+            const darkToggle=document.getElementById('darkModeToggle');
+            if(darkToggle) darkToggle.addEventListener('click',()=>{ document.body.classList.toggle('dark'); localStorage.setItem('darkMode',document.body.classList.contains('dark')); });
+            
+            // Language
+            const langToggle=document.getElementById('langToggle');
+            if(langToggle) langToggle.addEventListener('click',()=>{ setLanguage(currentLang=='ar'?'en':'ar'); });
+            
+            // Filters
+            document.querySelectorAll('#filterCategory .filter-chip').forEach(btn=>{ 
+                btn.addEventListener('click',()=>{ 
+                    currentFilters.cat=btn.dataset.cat; 
+                    document.querySelectorAll('#filterCategory .filter-chip').forEach(b=>b.classList.remove('active')); 
+                    btn.classList.add('active'); 
+                    renderProducts(); 
+                }); 
+            });
+            document.querySelectorAll('.special-filter').forEach(cb=>{ 
+                cb.addEventListener('change',()=>{ 
+                    currentFilters.special=[...document.querySelectorAll('.special-filter:checked')].map(c=>c.value); 
+                    renderProducts(); 
+                }); 
+            });
+            const resetBtn=document.getElementById('resetFilters');
+            if(resetBtn) resetBtn.addEventListener('click',()=>{ 
+                currentFilters={cat:'all',special:[]}; 
+                document.querySelectorAll('#filterCategory .filter-chip').forEach(b=>b.classList.remove('active')); 
+                const allChip=document.querySelector('#filterCategory .filter-chip[data-cat="all"]');
+                if(allChip) allChip.classList.add('active');
+                document.querySelectorAll('.special-filter').forEach(c=>c.checked=false); 
+                renderProducts(); 
+            });
+            
+            // Cart drawer
+            const cartOverlay=document.getElementById('cartOverlay');
+            const cartDrawer=document.getElementById('cartDrawer');
+            function openCart(){ if(cartDrawer) cartDrawer.classList.remove('-translate-x-full'); if(cartDrawer) cartDrawer.classList.add('translate-x-0'); if(cartOverlay) cartOverlay.classList.remove('hidden'); }
+            function closeCart(){ if(cartDrawer) cartDrawer.classList.add('-translate-x-full'); if(cartDrawer) cartDrawer.classList.remove('translate-x-0'); if(cartOverlay) cartOverlay.classList.add('hidden'); }
+            const cartToggleBtn=document.getElementById('cartToggle');
+            if(cartToggleBtn) cartToggleBtn.addEventListener('click',openCart);
+            const closeCartBtn=document.getElementById('closeCartBtn');
+            if(closeCartBtn) closeCartBtn.addEventListener('click',closeCart);
+            if(cartOverlay) cartOverlay.addEventListener('click',closeCart);
+            
+            // WhatsApp checkout
+            const whatsappBtn=document.getElementById('whatsappCheckout');
+            if(whatsappBtn) whatsappBtn.addEventListener('click',()=>{ 
+                if(cart.length===0){ showToast('السلة فارغة'); return; } 
+                let msg="طلب جديد من SWYR:\n"; 
+                cart.forEach(i=>{ 
+                    let p=products.find(pr=>pr.id==i.id); 
+                    let name=currentLang=='ar'?p.name:p.nameEn; 
+                    msg+=`${name} - ${i.size} x${i.qty}\n`; 
+                }); 
+                msg+=`الإجمالي: ${document.getElementById('cartTotalAmount').innerText}`; 
+                window.open(`https://wa.me/20123456789?text=${encodeURIComponent(msg)}`,'_blank'); 
+            });
+            
+            // Modal close
+            const modal=document.getElementById('productModal'); 
+            if(modal){
+                modal.addEventListener('click',(e)=>{ if(e.target===modal) modal.style.display='none'; });
+                const closeModalBtn=document.getElementById('closeModalBtn');
+                if(closeModalBtn) closeModalBtn.addEventListener('click',()=>{ modal.style.display='none'; });
+            }
+            
+            // Mobile filter
+            const filterSidebar=document.getElementById('filterSidebar'); 
+            const mobileBtn=document.getElementById('mobileFilterBtn'); 
+            const closeFilterMobile=document.getElementById('closeFilterMobile'); 
+            if(mobileBtn && filterSidebar){ 
+                mobileBtn.addEventListener('click',()=>{ filterSidebar.style.maxHeight='600px'; }); 
+                if(closeFilterMobile) closeFilterMobile.addEventListener('click',()=>{ filterSidebar.style.maxHeight='0px'; }); 
+            }
+            
+            // Search
+            const searchToggle=document.getElementById('searchToggle');
+            const searchBarContainer=document.getElementById('searchBarContainer');
+            if(searchToggle && searchBarContainer){
+                searchToggle.addEventListener('click',()=>{ 
+                    if(searchBarContainer.style.maxHeight=='0px') searchBarContainer.style.maxHeight='80px'; 
+                    else searchBarContainer.style.maxHeight='0px'; 
+                });
+            }
+            const searchInput=document.getElementById('searchInput');
+            const searchResults=document.getElementById('searchResults');
+            if(searchInput && searchResults){
+                searchInput.addEventListener('input',(e)=>{ 
+                    let val=e.target.value.toLowerCase(); 
+                    let results=products.filter(p=>p.name.toLowerCase().includes(val)||p.nameEn.toLowerCase().includes(val)); 
+                    if(val.length>1){ 
+                        searchResults.classList.remove('hidden'); 
+                        searchResults.innerHTML=results.map(p=>`<div class='p-2 hover:bg-gray-100 cursor-pointer' onclick='window.openProductModal(${p.id})'>${currentLang=='ar'?p.name:p.nameEn}</div>`).join(''); 
+                    } else searchResults.classList.add('hidden'); 
+                });
+            }
+            
+            // Scroll top
+            const scrollBtn=document.getElementById('scrollTopBtn');
+            window.addEventListener('scroll',()=>{ if(window.scrollY>300) scrollBtn?.classList.remove('hidden'); else scrollBtn?.classList.add('hidden'); });
+            if(scrollBtn) scrollBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+            
+            // Initial render
+            renderProducts(); 
+            updateCartUI(); 
+            setLanguage('ar'); 
+            initSliders(); 
+        });
+    </script>
+</body>
+</html>
